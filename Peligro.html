@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Patito San Valentín — Drama Edition (Más expresivo)</title>
+  <style>
+    :root{
+      --card:#ffffffcc;
+      --text:#2b2b2b;
+      --pink:#ff5aa5;
+      --yellow:#ffd35c;
+      --orange:#ff9a3d;
+      --shadow: 0 18px 45px rgba(0,0,0,.12);
+      --radius: 22px;
+
+      --bgA:#fff6fb;
+      --bgB:#fff3d6;
+      --bgC:#ffffff;
+
+      --cloudOpacity: .18;
+      --rainOpacity: 0;
+      --sadFilter: saturate(1) brightness(1);
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100dvh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      overflow-x:hidden;
+
+      background:
+        radial-gradient(1000px 700px at 20% 10%, var(--bgA), transparent 60%),
+        radial-gradient(1000px 700px at 80% 20%, var(--bgB), transparent 60%),
+        linear-gradient(180deg, var(--bgC), #fff7ee);
+
+      transition: filter .45s ease, background .45s ease;
+      filter: var(--sadFilter);
+    }
+
+    body.m0{
+      --bgA:#fff6fb; --bgB:#fff3d6; --bgC:#ffffff;
+      --cloudOpacity:.16; --rainOpacity:0;
+      --sadFilter: saturate(1) brightness(1);
+    }
+    body.m1{
+      --bgA:#eef3ff; --bgB:#e1e9fb; --bgC:#f4f7ff;
+      --cloudOpacity:.40; --rainOpacity:.14;
+      --sadFilter: saturate(.82) brightness(.98);
+    }
+    body.m2{
+      --bgA:#e4ecff; --bgB:#d2def7; --bgC:#edf2ff;
+      --cloudOpacity:.62; --rainOpacity:.26;
+      --sadFilter: saturate(.64) brightness(.92);
+    }
+    body.m3{
+      --bgA:#d6e0ff; --bgB:#c5d3f4; --bgC:#e2e9fb;
+      --cloudOpacity:.82; --rainOpacity:.38;
+      --sadFilter: saturate(.50) brightness(.87);
+    }
+    body.happy{
+      --bgA:#fff6fb; --bgB:#fff3d6; --bgC:#ffffff;
+      --cloudOpacity:.08; --rainOpacity:0;
+      --sadFilter: saturate(1.05) brightness(1.02);
+    }
+
+    .weather{ position:fixed; inset:0; pointer-events:none; z-index:0; }
+    .clouds{
+      position:absolute; inset:-10% -10%;
+      opacity: var(--cloudOpacity);
+      transition: opacity .45s ease;
+      background:
+        radial-gradient(140px 70px at 16% 20%, rgba(0,0,0,.20) 0 35%, transparent 36%),
+        radial-gradient(190px 80px at 28% 18%, rgba(0,0,0,.16) 0 35%, transparent 36%),
+        radial-gradient(160px 70px at 40% 24%, rgba(0,0,0,.18) 0 35%, transparent 36%),
+        radial-gradient(220px 85px at 64% 16%, rgba(0,0,0,.16) 0 35%, transparent 36%),
+        radial-gradient(170px 70px at 76% 22%, rgba(0,0,0,.18) 0 35%, transparent 36%),
+        radial-gradient(200px 85px at 88% 18%, rgba(0,0,0,.15) 0 35%, transparent 36%);
+      animation: drift 18s linear infinite;
+      filter: blur(.2px);
+    }
+    @keyframes drift{
+      0%{ transform: translateX(-2%) translateY(0); }
+      50%{ transform: translateX(2%) translateY(1%); }
+      100%{ transform: translateX(-2%) translateY(0); }
+    }
+
+    .rain{
+      position:absolute; inset:0;
+      opacity: var(--rainOpacity);
+      transition: opacity .45s ease;
+      background-image:
+        repeating-linear-gradient(115deg, rgba(120,160,255,.16) 0 2px, rgba(120,160,255,0) 2px 10px);
+      background-size: 120px 120px;
+      animation: rainmove .65s linear infinite;
+      filter: blur(.1px);
+    }
+    @keyframes rainmove{
+      0%{ background-position: 0 0; }
+      100%{ background-position: 120px 240px; }
+    }
+
+    .hearts-bg{
+      position:fixed; inset:0;
+      pointer-events:none;
+      opacity:.40;
+      transition: opacity .45s ease;
+      z-index:0;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(255,90,165,.22) 0 2px, transparent 3px),
+        radial-gradient(circle at 30% 70%, rgba(255,90,165,.14) 0 2px, transparent 3px),
+        radial-gradient(circle at 55% 35%, rgba(255,211,92,.16) 0 2px, transparent 3px),
+        radial-gradient(circle at 80% 60%, rgba(255,90,165,.14) 0 2px, transparent 3px),
+        radial-gradient(circle at 90% 15%, rgba(255,211,92,.18) 0 2px, transparent 3px);
+    }
+    body.m1 .hearts-bg{ opacity:.24; }
+    body.m2 .hearts-bg{ opacity:.16; }
+    body.m3 .hearts-bg{ opacity:.08; }
+
+    .wrap{
+      min-height:100dvh;
+      display:grid;
+      place-items:center;
+      padding:20px;
+      position:relative;
+      z-index:1;
+    }
+    .card{
+      width:min(640px, 92vw);
+      background:var(--card);
+      border: 1px solid rgba(255,255,255,.6);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      padding: 22px 18px 18px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .title{
+      text-align:center;
+      font-size: clamp(22px, 4.6vw, 34px);
+      margin: 8px 0 6px;
+      font-weight: 950;
+      letter-spacing: .2px;
+    }
+    .subtitle{
+      text-align:center;
+      margin:0 0 14px;
+      opacity:.8;
+      font-size: 14px;
+    }
+
+    .screen{ opacity:1; transform: translateY(0); transition: opacity .35s ease, transform .35s ease; }
+    .screen.hidden{ opacity:0; transform: translateY(10px); pointer-events:none; position:absolute; inset: 0; }
+
+    .duck-area{ display:grid; place-items:center; margin: 6px 0 8px; }
+
+    /* ===== PATITO (cambios MÁS visibles) ===== */
+    .duck{
+      width: 220px;
+      height: 185px;
+      position:relative;
+      transform: translateZ(0);
+      animation: floaty 2.8s ease-in-out infinite;
+      transition: transform .25s ease, filter .25s ease;
+    }
+    @keyframes floaty{
+      0%,100%{ transform: translateY(0) }
+      50%{ transform: translateY(-6px) }
+    }
+
+    .duck .body{
+      position:absolute;
+      left: 26px;
+      top: 78px;
+      width: 155px;
+      height: 100px;
+      background: var(--yellow);
+      border-radius: 60px 60px 52px 52px;
+      box-shadow: inset -10px -10px 0 rgba(0,0,0,.05);
+      transition: filter .25s ease, transform .25s ease;
+    }
+    .duck .head{
+      position:absolute;
+      left: 84px;
+      top: 16px;
+      width: 94px;
+      height: 82px;
+      background: var(--yellow);
+      border-radius: 60px;
+      box-shadow: inset -8px -8px 0 rgba(0,0,0,.05);
+      transform-origin: 45% 75%;
+      transition: transform .25s ease, filter .25s ease;
+    }
+    .duck .wing{
+      position:absolute;
+      left: 34px;
+      top: 106px;
+      width: 68px;
+      height: 48px;
+      background: rgba(255,255,255,.35);
+      border-radius: 40px;
+      transform: rotate(-10deg);
+      transition: transform .25s ease, opacity .25s ease;
+    }
+    .duck .beak{
+      position:absolute;
+      left: 152px;
+      top: 58px;
+      width: 44px;
+      height: 26px;
+      background: var(--orange);
+      border-radius: 10px 14px 14px 10px;
+      box-shadow: inset -5px -5px 0 rgba(0,0,0,.06);
+      transition: transform .25s ease, filter .25s ease;
+    }
+
+    /* ojos (cambian MUCHO) */
+    .duck .eye{
+      position:absolute;
+      top: 48px;
+      width: 12px;
+      height: 12px;
+      background:#1d1d1d;
+      border-radius:50%;
+      transition: all .22s ease;
+    }
+    .duck .eye.left{ left: 116px; }
+    .duck .eye.right{ left: 142px; }
+
+    /* cejas/párpados */
+    .duck .brow{
+      position:absolute;
+      top: 40px;
+      width: 22px;
+      height: 10px;
+      border-top: 3px solid rgba(0,0,0,.36);
+      border-radius: 18px 18px 0 0;
+      opacity: 0;
+      transition: opacity .22s ease, transform .22s ease, top .22s ease;
+      pointer-events:none;
+    }
+    .duck .brow.left{ left: 112px; }
+    .duck .brow.right{ left: 138px; }
+
+    .duck .blush{
+      position:absolute;
+      top: 70px;
+      width: 14px;
+      height: 8px;
+      background: rgba(255,90,165,.35);
+      border-radius: 10px;
+      filter: blur(.2px);
+      transition: opacity .22s ease;
+    }
+    .duck .blush.left{ left: 108px; }
+    .duck .blush.right{ left: 152px; }
+
+    /* boca */
+    .duck .mouth{
+      position:absolute;
+      left: 130px;
+      top: 82px;
+      width: 26px;
+      height: 12px;
+      border: 3px solid rgba(0,0,0,.45);
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      border-radius: 0 0 24px 24px;
+      opacity:.78;
+      transition: all .22s ease;
+    }
+
+    /* lágrimas */
+    .duck .tear{
+      position:absolute;
+      width: 10px;
+      height: 13px;
+      background: rgba(80,170,255,.72);
+      border-radius: 50%;
+      transform: scale(0);
+      opacity: 0;
+      transition: all .22s ease;
+      filter: blur(.1px);
+    }
+    .duck .tear.t1{ left: 146px; top: 64px; transform: rotate(12deg) scale(0); }
+    .duck .tear.t2{ left: 164px; top: 66px; transform: rotate(-10deg) scale(0); }
+    .duck .tear.t3{ left: 130px; top: 70px; transform: rotate(6deg) scale(0); }
+
+    /* temblor dramático */
+    .duck.shake{ animation: shake .30s ease-in-out 1; }
+    @keyframes shake{
+      0%{ transform: translateX(0); }
+      25%{ transform: translateX(-3px); }
+      50%{ transform: translateX(3px); }
+      75%{ transform: translateX(-2px); }
+      100%{ transform: translateX(0); }
+    }
+
+    /* ===== Mood 0 feliz ===== */
+    .mood0 .brow{ opacity:0; }
+    .mood0 .mouth{ border-radius: 0 0 24px 24px; transform: rotate(0deg) scale(1); }
+    .mood0 .tear{ opacity:0; transform: scale(0); }
+    .mood0 .head{ transform: rotate(0deg); }
+    .mood0 .wing{ opacity:1; transform: rotate(-10deg); }
+    .mood0 .blush{ opacity:.35; }
+    .mood0 .body{ filter:none; }
+
+    /* ===== Mood 1 (PRIMER NO) MUY visible =====
+       - Patito se inclina
+       - Ojos pasan a “párpados caídos” (ovalados horizontales)
+       - Boca cambia a triste (gira)
+       - Ala cae
+       - Amarillo se apaga un poquito
+    */
+    .mood1 .eye{
+      top: 54px;
+      width: 18px;
+      height: 8px;
+      border-radius: 16px;
+      opacity:.92;
+    }
+    .mood1 .brow{
+      opacity: .9;
+      top: 44px;
+      transform: translateY(4px) rotate(8deg);
+    }
+    .mood1 .mouth{
+      top: 90px;
+      width: 30px;
+      border-radius: 28px 28px 0 0;
+      transform: rotate(180deg) scale(1.05);
+      opacity:.72;
+    }
+    .mood1 .head{ transform: rotate(-8deg) translateY(6px); }
+    .mood1 .body{ filter: saturate(.85) brightness(.98); transform: translateY(2px); }
+    .mood1 .wing{ opacity:.78; transform: rotate(18deg) translateY(3px); }
+    .mood1 .blush{ opacity:.12; }
+    .mood1 .beak{ filter: saturate(.9) brightness(.98); }
+
+    /* ===== Mood 2 (SEGUNDO NO) aún más ===== */
+    .mood2 .eye{
+      top: 58px;
+      width: 20px;
+      height: 7px;
+      border-radius: 18px;
+      opacity:.95;
+    }
+    .mood2 .brow{
+      opacity: 1;
+      top: 46px;
+      transform: translateY(6px) rotate(12deg);
+    }
+    .mood2 .mouth{
+      top: 96px;
+      width: 34px;
+      border-radius: 30px 30px 0 0;
+      transform: rotate(180deg) scale(1.12);
+      opacity:.78;
+    }
+    .mood2 .tear.t1{
+      opacity:1;
+      transform: rotate(12deg) scale(1);
+      animation: drip 0.9s ease-in-out infinite;
+    }
+    @keyframes drip{
+      0%,100%{ transform: rotate(12deg) scale(1) translateY(0); }
+      50%{ transform: rotate(12deg) scale(1) translateY(4px); }
+    }
+    .mood2 .head{ transform: rotate(-12deg) translateY(10px); }
+    .mood2 .body{ filter: saturate(.70) brightness(.95); transform: translateY(6px); }
+    .mood2 .wing{ opacity:.62; transform: rotate(28deg) translateY(8px); }
+    .mood2 .blush{ opacity:.06; }
+
+    /* ===== Mood 3 (TERCER NO) colapso total ===== */
+    .mood3 .eye{
+      top: 60px;
+      width: 22px;
+      height: 6px;
+      border-radius: 20px;
+      opacity:.98;
+    }
+    .mood3 .brow{
+      opacity: 1;
+      top: 48px;
+      transform: translateY(8px) rotate(16deg);
+    }
+    .mood3 .mouth{
+      top: 100px;
+      width: 38px;
+      border-radius: 34px 34px 0 0;
+      transform: rotate(180deg) scale(1.18);
+      opacity:.86;
+    }
+    .mood3 .tear.t1{
+      opacity:1;
+      transform: rotate(12deg) scale(1);
+      animation: drip 0.75s ease-in-out infinite;
+    }
+    .mood3 .tear.t2{
+      opacity:1;
+      transform: rotate(-10deg) scale(1);
+      animation: drip2 0.9s ease-in-out infinite;
+    }
+    .mood3 .tear.t3{
+      opacity:1;
+      transform: rotate(6deg) scale(1);
+      animation: drip3 1.0s ease-in-out infinite;
+    }
+    @keyframes drip2{
+      0%,100%{ transform: rotate(-10deg) scale(1) translateY(0); }
+      50%{ transform: rotate(-10deg) scale(1) translateY(5px); }
+    }
+    @keyframes drip3{
+      0%,100%{ transform: rotate(6deg) scale(1) translateY(0); }
+      50%{ transform: rotate(6deg) scale(1) translateY(3px); }
+    }
+    .mood3 .head{ transform: rotate(-18deg) translateY(18px); }
+    .mood3 .body{ filter: saturate(.55) brightness(.90); transform: translateY(12px); }
+    .mood3 .wing{ opacity:.40; transform: rotate(42deg) translateY(14px); }
+    .mood3 .blush{ opacity:.02; }
+    .mood3 .beak{ filter: saturate(.8) brightness(.95); }
+
+    .sign{
+      margin-top: 8px;
+      padding: 10px 12px;
+      background:#fff;
+      border-radius: 16px;
+      border: 1px dashed rgba(255,90,165,.45);
+      text-align:center;
+      font-weight: 950;
+      color:#3a2d2d;
+      display:inline-block;
+      box-shadow: 0 10px 25px rgba(0,0,0,.08);
+    }
+    .mood-text{
+      margin-top: 10px;
+      text-align:center;
+      font-size: 14px;
+      opacity:.86;
+      min-height: 26px;
+    }
+
+    .btn-stage{
+      position:relative;
+      height: 180px;
+      margin-top: 10px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.5);
+      border: 1px solid rgba(255,255,255,.8);
+      overflow:hidden;
+    }
+
+    .btn-row-mid{
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      margin-top:10px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      appearance:none;
+      border:none;
+      cursor:pointer;
+      padding: 14px 22px;
+      border-radius: 999px;
+      font-weight: 950;
+      font-size: 18px;
+      letter-spacing:.3px;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .18s ease, filter .18s ease, left .28s ease, top .28s ease;
+    }
+    button:active{ transform: scale(.98) }
+    button:hover{ transform: translateY(-2px) scale(1.02); filter: brightness(1.03) }
+
+    .btn-yes{
+      position:absolute;
+      left: 12%;
+      top: 68px;
+      color:#fff;
+      background: linear-gradient(180deg, #ff7dbb, #ff5aa5);
+      box-shadow: 0 14px 30px rgba(255,90,165,.28);
+      min-width: 150px;
+    }
+    .btn-no{
+      position:absolute;
+      left: 56%;
+      top: 68px;
+      color:#4a2b00;
+      background: linear-gradient(180deg, #ffd780, #ffb84d);
+      box-shadow: 0 14px 30px rgba(255,184,77,.28);
+      min-width: 150px;
+    }
+
+    .teleport-out{ animation: teleportOut .16s ease-in forwards; }
+    .teleport-in{ animation: teleportIn .22s cubic-bezier(.2,1.4,.2,1) forwards; }
+    @keyframes teleportOut{
+      to{ transform: scale(.20) rotate(-18deg); filter: blur(2px); opacity:.08; }
+    }
+    @keyframes teleportIn{
+      from{ transform: scale(.20) rotate(18deg); filter: blur(2px); opacity:.10; }
+      to{ transform: scale(1) rotate(0deg); filter: blur(0px); opacity:1; }
+    }
+
+    .btn-yes-big{
+      position:absolute !important;
+      left: 50% !important;
+      top: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      width: min(94%, 560px);
+      padding: 26px 18px;
+      font-size: clamp(30px, 8vw, 52px);
+      border-radius: 999px;
+      box-shadow: 0 20px 55px rgba(255,90,165,.32);
+      min-width: unset;
+    }
+
+    .btn-forgive{
+      position:static;
+      color:#fff;
+      background: linear-gradient(180deg, #7aa7ff, #4f79ff);
+      box-shadow: 0 16px 40px rgba(79,121,255,.28);
+      font-size: clamp(18px, 4.8vw, 26px);
+      padding: 16px 20px;
+      min-width: 240px;
+    }
+
+    .hint{
+      text-align:center;
+      margin-top: 10px;
+      font-size: 13px;
+      opacity:.72;
+      min-height: 18px;
+    }
+
+    .confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:10;
+    }
+    .confetti span{
+      position:absolute;
+      top:-10vh;
+      font-size: 18px;
+      opacity:.9;
+      animation: fall linear forwards;
+      will-change: transform;
+    }
+    @keyframes fall{
+      to{ transform: translateY(120vh) rotate(360deg); opacity: 0.95; }
+    }
+
+    .final{ text-align:center; padding-top: 6px; }
+    .final h2{
+      margin: 12px 0 6px;
+      font-size: clamp(22px, 5vw, 34px);
+      font-weight: 950;
+    }
+    .final p{ margin: 0 0 14px; opacity:.85; }
+
+    .duck2{ transform: scale(1.06); animation: happy 1.6s ease-in-out infinite; }
+    @keyframes happy{
+      0%,100%{ transform: translateY(0) scale(1.06) }
+      50%{ transform: translateY(-5px) scale(1.09) }
+    }
+
+    .replay{
+      margin-top: 10px;
+      background: linear-gradient(180deg, #ffffff, #f5f5f5);
+      color:#333;
+      box-shadow: 0 12px 26px rgba(0,0,0,.10);
+      font-weight: 950;
+      font-size: 15px;
+      min-width: 180px;
+      border-radius: 999px;
+      padding: 12px 18px;
+    }
+    .small{ margin-top: 10px; font-size: 14px; opacity:.75; }
+  </style>
+</head>
+
+<body class="m0">
+  <div class="weather">
+    <div class="clouds"></div>
+    <div class="rain"></div>
+  </div>
+  <div class="hearts-bg"></div>
+  <div class="confetti" id="confetti"></div>
+
+  <main class="wrap">
+    <section class="card">
+
+      <div class="screen" id="screenAsk">
+        <h1 class="title">💘 Preguntita importante 💘</h1>
+        <p class="subtitle" id="subtitle">El patito viene con sentimientos…</p>
+
+        <div class="duck-area">
+          <div class="duck mood0" id="duck" aria-hidden="true">
+            <div class="head"></div>
+            <div class="eye left"></div>
+            <div class="eye right"></div>
+            <div class="brow left"></div>
+            <div class="brow right"></div>
+            <div class="blush left"></div>
+            <div class="blush right"></div>
+            <div class="beak"></div>
+            <div class="mouth"></div>
+            <div class="tear t1"></div>
+            <div class="tear t2"></div>
+            <div class="tear t3"></div>
+            <div class="body"></div>
+            <div class="wing"></div>
+          </div>
+
+          <div class="sign" id="signText">¿Quieres ser mi San Valentín? 💛</div>
+          <div class="mood-text" id="moodText">Di que sí, porfa 😌</div>
+        </div>
+
+        <div class="btn-stage" id="stage">
+          <button class="btn-yes" id="yesBtn">Sí</button>
+          <button class="btn-no" id="noBtn">No</button>
+        </div>
+
+        <div class="hint" id="hint">Si intentas decir “No”… se pone todo tristísimo 😭</div>
+
+        <div class="btn-row-mid" id="midRow" style="display:none;">
+          <button class="btn-forgive" id="forgiveBtn">¿Me perdonas? 🥺</button>
+        </div>
+      </div>
+
+      <div class="screen hidden final" id="screenFinal">
+        <div class="duck-area">
+          <div class="duck duck2 mood0" aria-hidden="true">
+            <div class="head"></div>
+            <div class="eye left"></div>
+            <div class="eye right"></div>
+            <div class="brow left"></div>
+            <div class="brow right"></div>
+            <div class="blush left"></div>
+            <div class="blush right"></div>
+            <div class="beak"></div>
+            <div class="mouth"></div>
+            <div class="tear t1"></div>
+            <div class="tear t2"></div>
+            <div class="tear t3"></div>
+            <div class="body"></div>
+            <div class="wing"></div>
+          </div>
+          <div style="font-size:26px;margin-top:6px;">💖💖💖</div>
+        </div>
+
+        <h2 id="finalTitle">¡Sabía que dirías que sí! 💛</h2>
+        <p id="finalText">El patito te perdonó y ahora está FELIZ 🥰</p>
+
+        <button class="replay" id="replay">Repetir</button>
+        <div class="small">Hecho con patitos y drama 🐥☔</div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    const screenAsk = document.getElementById('screenAsk');
+    const screenFinal = document.getElementById('screenFinal');
+    const confetti = document.getElementById('confetti');
+
+    const stage = document.getElementById('stage');
+    const duck = document.getElementById('duck');
+
+    const subtitle = document.getElementById('subtitle');
+    const signText = document.getElementById('signText');
+    const moodText = document.getElementById('moodText');
+    const hint = document.getElementById('hint');
+
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+
+    const midRow = document.getElementById('midRow');
+    const forgiveBtn = document.getElementById('forgiveBtn');
+
+    const replay = document.getElementById('replay');
+
+    let noAttempts = 0;
+    const MAX_NO = 3;
+    let state = 0; // 0 normal, 1 sí grande, 2 ya no quiero, 3 final
+
+    const moodLines = [
+      "Di que sí, porfa 😌",
+      "¿Qué…? 😟 (se le bajó el ánimo)",
+      "Ay… 😢 (ya está llorando)",
+      "Ya… ya no puedo 🥺 (tormenta total)"
+    ];
+
+    function setMood(level){
+      duck.classList.remove('mood0','mood1','mood2','mood3');
+      duck.classList.add('mood' + level);
+
+      moodText.textContent = moodLines[level] ?? moodLines[moodLines.length-1];
+
+      document.body.classList.remove('m0','m1','m2','m3','happy');
+      document.body.classList.add('m' + level);
+
+      duck.classList.remove('shake');
+      void duck.offsetWidth;
+      if(level >= 2) duck.classList.add('shake');
+    }
+
+    function burstHearts(count){
+      confetti.innerHTML = "";
+      const hearts = ["💖","💘","💗","💞","💝","💛"];
+      for(let i=0;i<count;i++){
+        const s = document.createElement('span');
+        s.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+        const left = Math.random()*100;
+        const dur = 2.4 + Math.random()*2.2;
+        const size = 14 + Math.random()*18;
+        const delay = Math.random()*0.25;
+
+        s.style.left = left + "vw";
+        s.style.fontSize = size + "px";
+        s.style.animationDuration = dur + "s";
+        s.style.animationDelay = delay + "s";
+        confetti.appendChild(s);
+
+        setTimeout(() => s.remove(), (dur + delay) * 1000 + 200);
+      }
+    }
+
+    function overlaps(a, b){
+      return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+    }
+
+    function moveNoButtonTeleport(){
+      const stageRect = stage.getBoundingClientRect();
+      const yesRect = yesBtn.getBoundingClientRect();
+      const noRect = noBtn.getBoundingClientRect();
+
+      const pad = 10;
+      const maxX = stageRect.width - noRect.width - pad;
+      const maxY = stageRect.height - noRect.height - pad;
+
+      const zones = [
+        {x: pad, y: pad},
+        {x: maxX, y: pad},
+        {x: pad, y: maxY},
+        {x: maxX, y: maxY},
+        {x: maxX * 0.5, y: pad},
+        {x: maxX * 0.5, y: maxY},
+        {x: pad, y: maxY * 0.5},
+        {x: maxX, y: maxY * 0.5},
+        {x: maxX * 0.45, y: maxY * 0.45}
+      ];
+
+      noBtn.classList.remove('teleport-in');
+      noBtn.classList.add('teleport-out');
+
+      setTimeout(() => {
+        noBtn.classList.remove('teleport-out');
+
+        for (let tries = 0; tries < 60; tries++){
+          const pick = zones[Math.floor(Math.random()*zones.length)];
+          const jx = (Math.random()*140) - 70;
+          const jy = (Math.random()*140) - 70;
+
+          let x = pick.x + jx;
+          let y = pick.y + jy;
+
+          x = Math.max(pad, Math.min(maxX, x));
+          y = Math.max(pad, Math.min(maxY, y));
+
+          const noBox = {
+            left: stageRect.left + x,
+            right: stageRect.left + x + noRect.width,
+            top: stageRect.top + y,
+            bottom: stageRect.top + y + noRect.height
+          };
+
+          const margin = 16;
+          const yesBox = {
+            left: yesRect.left - margin,
+            right: yesRect.right + margin,
+            top: yesRect.top - margin,
+            bottom: yesRect.bottom + margin
+          };
+
+          if (!overlaps(noBox, yesBox)){
+            noBtn.style.left = x + "px";
+            noBtn.style.top  = y + "px";
+            break;
+          }
+        }
+
+        noBtn.classList.add('teleport-in');
+        setTimeout(() => noBtn.classList.remove('teleport-in'), 260);
+      }, 170);
+    }
+
+    function goToBigYes(){
+      state = 1;
+      noBtn.style.display = "none";
+
+      yesBtn.classList.add('btn-yes-big');
+      yesBtn.textContent = "SÍ 💖";
+      hint.textContent = "Ok… entonces solo queda decir SÍ 🥺💛";
+
+      signText.textContent = "¿Ahora sí me eliges? 🥺";
+      subtitle.textContent = "El patito ya está bien triste…";
+    }
+
+    function goToNoQuiero(){
+      state = 2;
+
+      document.body.classList.remove('m0','m1','m2','m3','happy');
+      document.body.classList.add('m3');
+
+      // súper triste visible
+      setMood(3);
+
+      signText.textContent = "Bueno… ahora ya no quiero 😔";
+      moodText.textContent = "Me dolió… ¿me perdonas? 🥺";
+      hint.textContent = "Si lo perdonas, regresa la felicidad 💛";
+
+      yesBtn.style.display = "none";
+      stage.style.display = "none";
+      midRow.style.display = "flex";
+    }
+
+    function goHappyFinal(){
+      state = 3;
+      document.body.classList.remove('m0','m1','m2','m3','happy');
+      document.body.classList.add('happy');
+
+      screenAsk.classList.add('hidden');
+      screenFinal.classList.remove('hidden');
+
+      burstHearts(70);
+    }
+
+    function handleNoAttempt(e){
+      if(state !== 0) return;
+      if (noAttempts >= MAX_NO) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      noAttempts++;
+      const level = Math.min(noAttempts, 3);
+      setMood(level);
+      moveNoButtonTeleport();
+
+      if (noAttempts >= MAX_NO){
+        setTimeout(goToBigYes, 320);
+      }
+    }
+
+    function handleYesClick(){
+      if(state === 0){
+        // si dice sí desde el inicio: final feliz directo
+        goHappyFinal();
+        return;
+      }
+      if(state === 1){
+        goToNoQuiero();
+        return;
+      }
+    }
+
+    function resetAll(){
+      confetti.innerHTML = "";
+      state = 0;
+      noAttempts = 0;
+
+      screenFinal.classList.add('hidden');
+      screenAsk.classList.remove('hidden');
+
+      document.body.classList.remove('m0','m1','m2','m3','happy');
+      document.body.classList.add('m0');
+
+      setMood(0);
+
+      subtitle.textContent = "El patito viene con sentimientos…";
+      signText.textContent = "¿Quieres ser mi San Valentín? 💛";
+      moodText.textContent = moodLines[0];
+      hint.textContent = "Si intentas decir “No”… se pone todo tristísimo 😭";
+
+      midRow.style.display = "none";
+      stage.style.display = "block";
+
+      yesBtn.style.display = "block";
+      yesBtn.classList.remove('btn-yes-big');
+      yesBtn.textContent = "Sí";
+
+      noBtn.style.display = "block";
+      noBtn.style.left = "56%";
+      noBtn.style.top = "68px";
+    }
+
+    yesBtn.addEventListener('click', handleYesClick);
+    noBtn.addEventListener('click', handleNoAttempt);
+    noBtn.addEventListener('touchstart', handleNoAttempt, { passive: false });
+
+    forgiveBtn.addEventListener('click', goHappyFinal);
+    replay.addEventListener('click', resetAll);
+
+    setMood(0);
+  </script>
+</body>
+</html>
